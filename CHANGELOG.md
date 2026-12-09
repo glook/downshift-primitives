@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/glook/downshift-primitives/compare/v0.11.0...v0.12.0) (2026-12-09)
+
+
+### Features
+
+* keepSelectedItems option for MultiCombobox ([8d789d4](https://github.com/glook/downshift-primitives/commit/8d789d4d861d24cefa2fba948c2846e82937fdc9))
+* keepSelectedItems option for MultiCombobox ([10fc5fe](https://github.com/glook/downshift-primitives/commit/10fc5fee65005230394ce4402a593b503ee3a491))
+
 ## [0.11.0](https://github.com/glook/downshift-primitives/compare/v0.10.1...v0.11.0) (2026-09-18)
 
 
