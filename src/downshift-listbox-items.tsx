@@ -35,6 +35,7 @@ export const DownshiftListBoxItems = <T,>(
         downshiftProps,
         isItemDisabled,
         getOptionValue: rootGetOptionValue,
+        selectedItems,
     } = useBaseDownshiftContext('DownshiftListBoxItems');
 
     const listboxItems = items as T[];
@@ -44,6 +45,11 @@ export const DownshiftListBoxItems = <T,>(
     const selectedItemValue = selectedItem
         ? getOptionValue(selectedItem)
         : undefined;
+
+    const selectedValues = useMemo<Set<string>>(
+        () => new Set(((selectedItems ?? []) as T[]).map(getOptionValue)),
+        [selectedItems, getOptionValue],
+    );
 
     const listBoxValues = useMemo<DownshiftListBoxValue<T>[]>(
         () =>
@@ -56,7 +62,9 @@ export const DownshiftListBoxItems = <T,>(
                     isDisabled: isItemDisabled
                         ? isItemDisabled(item, index)
                         : false,
-                    isSelected: selectedItemValue === optionValue,
+                    isSelected:
+                        selectedItemValue === optionValue ||
+                        selectedValues.has(optionValue),
                     isHighlighted: highlightedIndex === index,
                 };
             }),
@@ -65,6 +73,7 @@ export const DownshiftListBoxItems = <T,>(
             isItemDisabled,
             getOptionValue,
             selectedItemValue,
+            selectedValues,
             highlightedIndex,
         ],
     );

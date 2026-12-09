@@ -33,6 +33,8 @@ interface DownshiftContext {
     hasSelectedItem?: boolean;
     // combobox modes only: filterText is shorter than the root's minLength
     isBelowMinLength?: boolean;
+    // multi-combobox only: lets ListBoxItems mark every selected item in the list
+    selectedItems?: unknown[];
 }
 
 interface DownshiftComboboxContext {

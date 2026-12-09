@@ -34,6 +34,11 @@ export interface DownshiftMultiComboboxProps<Item, Cursor>
     debounceTime?: number;
     // shorter filterText does not call getItems; OptionState type="belowMinLength" shows instead
     minLength?: number;
+    /**
+     * Keeps selected items in the list with isSelected set; picking one removes it.
+     * By default they are hidden and only added.
+     */
+    keepSelectedItems?: boolean;
 }
 
 export const DownshiftMultiCombobox = <T, C>(
@@ -47,6 +52,7 @@ export const DownshiftMultiCombobox = <T, C>(
         disabled,
         debounceTime = 0,
         minLength,
+        keepSelectedItems = false,
         renderSelectedItem,
         isLoading,
         dropdownMenuFloatingOptions,
@@ -74,14 +80,22 @@ export const DownshiftMultiCombobox = <T, C>(
         isBelowMinLength,
     } = useDownshiftAsyncList({...props, highlightedIndex});
 
+    const selectedValues = useMemo<Set<string>>(
+        () => new Set(selectedItems.map(getOptionValue)),
+        [selectedItems, getOptionValue],
+    );
+
     // selected items are dropped from the list before useCombobox: otherwise the
     // getItemProps indexes would drift apart from what is actually rendered
-    const visibleItems = useMemo<T[]>(() => {
-        const selectedValues = new Set(selectedItems.map(getOptionValue));
-        return items.filter(
-            (item) => !selectedValues.has(getOptionValue(item)),
-        );
-    }, [items, selectedItems, getOptionValue]);
+    const visibleItems = useMemo<T[]>(
+        () =>
+            keepSelectedItems
+                ? items
+                : items.filter(
+                      (item) => !selectedValues.has(getOptionValue(item)),
+                  ),
+        [items, keepSelectedItems, selectedValues, getOptionValue],
+    );
 
     const {
         getSelectedItemProps,
@@ -129,16 +143,18 @@ export const DownshiftMultiCombobox = <T, C>(
                         inputValue: '',
                         // the picked item is about to leave visibleItems: without
                         // clamping the highlight would land past the end of the list
-                        highlightedIndex: Math.min(
-                            state.highlightedIndex,
-                            visibleItems.length - 2,
-                        ),
+                        highlightedIndex: keepSelectedItems
+                            ? state.highlightedIndex
+                            : Math.min(
+                                  state.highlightedIndex,
+                                  visibleItems.length - 2,
+                              ),
                     };
                 default:
                     return changes;
             }
         },
-        [stateReducer, visibleItems],
+        [stateReducer, visibleItems, keepSelectedItems],
     );
 
     const comboboxStateReducer = useComboboxStateReducer<T>(multiStateReducer);
@@ -163,7 +179,19 @@ export const DownshiftMultiCombobox = <T, C>(
                 switch (type) {
                     case useCombobox.stateChangeTypes.InputKeyDownEnter:
                     case useCombobox.stateChangeTypes.ItemClick:
-                        if (selectedItem != null) {
+                        if (selectedItem == null) {
+                            break;
+                        }
+                        // only a kept item can be picked while already selected
+                        if (selectedValues.has(getOptionValue(selectedItem))) {
+                            onChange(
+                                selectedItems.filter(
+                                    (item) =>
+                                        getOptionValue(item) !==
+                                        getOptionValue(selectedItem),
+                                ),
+                            );
+                        } else {
                             onChange([...selectedItems, selectedItem]);
                         }
                         break;
@@ -201,6 +229,7 @@ export const DownshiftMultiCombobox = <T, C>(
             isItemDisabled={isItemDisabled}
             hasSelectedItem={selectedItems.length > 0}
             isBelowMinLength={isBelowMinLength}
+            selectedItems={selectedItems}
         >
             <DownshiftComboboxProvider
                 downshiftProps={comboboxMethods}

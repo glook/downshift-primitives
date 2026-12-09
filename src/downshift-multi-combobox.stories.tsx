@@ -28,6 +28,7 @@ interface DemoProps {
     clipped?: boolean;
     initialSelectedItems?: DemoCity[];
     debounceTime?: number;
+    keepSelectedItems?: boolean;
 }
 
 const MultiComboboxDemo = (props: DemoProps): React.ReactElement => {
@@ -37,6 +38,7 @@ const MultiComboboxDemo = (props: DemoProps): React.ReactElement => {
         debounceTime = 300,
         portal,
         clipped,
+        keepSelectedItems,
     } = props;
     const [selectedItems, setSelectedItems] =
         useState<DemoCity[]>(initialSelectedItems);
@@ -52,6 +54,7 @@ const MultiComboboxDemo = (props: DemoProps): React.ReactElement => {
                 renderSelectedItem={(city) => <span>{city.name}</span>}
                 debounceTime={debounceTime}
                 disabled={disabled}
+                keepSelectedItems={keepSelectedItems}
             >
                 <Trigger asChild={true}>
                     <div className={'ComboboxTrigger'}>
@@ -140,6 +143,20 @@ export const Default: Story = {};
 /** Backspace in an empty field activates the last chip, a second one removes it. */
 export const WithSelectedItems: Story = {
     args: {
+        initialSelectedItems: [
+            {id: '1', name: 'London', region: 'England'},
+            {id: '5', name: 'Rome', region: 'Lazio'},
+        ],
+    },
+};
+
+/**
+ * Selected values stay in the list with data-is-selected; picking one again removes it.
+ * Style the selected option (a checkmark) to show what the chips hold.
+ */
+export const KeepSelectedItems: Story = {
+    args: {
+        keepSelectedItems: true,
         initialSelectedItems: [
             {id: '1', name: 'London', region: 'England'},
             {id: '5', name: 'Rome', region: 'Lazio'},

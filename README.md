@@ -97,7 +97,7 @@ Items are cleared when the menu closes and re-fetched on open. In-flight request
 
 `getOptionValue` is the item identity: selection and highlight are compared by it, and `MultiCombobox` hides the already selected items by it. `ListBoxItems` can override it for one list.
 
-`MultiCombobox` is controlled: it holds no selection of its own.
+`MultiCombobox` is controlled: it holds no selection of its own. By default picked items leave the list; with `keepSelectedItems` they stay in place with `isSelected` / `data-is-selected` set, and picking one again removes it, so a checkmark list can show what is selected.
 
 Anything else from downshift's `useCombobox` / `useSelect` (`onSelectedItemChange`, `stateReducer`, …) is passed straight through.
 

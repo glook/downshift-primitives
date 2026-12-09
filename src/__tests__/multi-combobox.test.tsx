@@ -63,6 +63,104 @@ describe('DownshiftMultiCombobox', () => {
         ).toBe(false);
     });
 
+    describe('keepSelectedItems', () => {
+        const berlin = CITIES[2];
+
+        const openList = async (
+            harness: ReturnType<typeof renderMultiCombobox>,
+        ): Promise<void> => {
+            await userEvent.setup().click(harness.getInput());
+            await waitFor(() =>
+                expect(harness.getOptions()).toHaveLength(CITIES.length),
+            );
+        };
+
+        const optionByName = (
+            harness: ReturnType<typeof renderMultiCombobox>,
+            name: string,
+        ): HTMLLIElement =>
+            harness.getOptions().find((o) => o.textContent === name)!;
+
+        test('keeps selected items in the list and marks them as selected', async () => {
+            const harness = renderMultiCombobox({
+                keepSelectedItems: true,
+                initialSelectedItems: [berlin],
+            });
+            await openList(harness);
+
+            expect(optionByName(harness, 'Berlin')).toHaveAttribute(
+                'data-is-selected',
+                'true',
+            );
+            expect(optionByName(harness, 'London')).toHaveAttribute(
+                'data-is-selected',
+                'false',
+            );
+            expect(harness.getChips()).toHaveLength(1);
+        });
+
+        test('clicking a selected option removes it and keeps it in the list', async () => {
+            const user = userEvent.setup();
+            const harness = renderMultiCombobox({
+                keepSelectedItems: true,
+                initialSelectedItems: [berlin],
+            });
+            await openList(harness);
+
+            await user.click(optionByName(harness, 'Berlin'));
+
+            await waitFor(() => expect(harness.getChips()).toHaveLength(0));
+            expect(harness.onChange).toHaveBeenLastCalledWith([]);
+            expect(harness.getOptions()).toHaveLength(CITIES.length);
+            expect(optionByName(harness, 'Berlin')).toHaveAttribute(
+                'data-is-selected',
+                'false',
+            );
+        });
+
+        test('clicking an unselected option adds it and keeps the others selected', async () => {
+            const user = userEvent.setup();
+            const harness = renderMultiCombobox({
+                keepSelectedItems: true,
+                initialSelectedItems: [berlin],
+            });
+            await openList(harness);
+
+            await user.click(optionByName(harness, 'Paris'));
+
+            await waitFor(() => expect(harness.getChips()).toHaveLength(2));
+            expect(harness.onChange).toHaveBeenLastCalledWith([
+                expect.objectContaining({name: 'Berlin'}),
+                expect.objectContaining({name: 'Paris'}),
+            ]);
+            expect(harness.getOptions()).toHaveLength(CITIES.length);
+        });
+
+        test('Enter toggles the highlighted option and the highlight stays on it', async () => {
+            const harness = renderMultiCombobox({
+                keepSelectedItems: true,
+                initialSelectedItems: [berlin],
+            });
+            await openList(harness);
+            const user = userEvent.setup();
+
+            await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+            await waitFor(() =>
+                expect(optionByName(harness, 'Berlin')).toHaveAttribute(
+                    'data-is-active',
+                    'true',
+                ),
+            );
+            await user.keyboard('{Enter}');
+
+            await waitFor(() => expect(harness.getChips()).toHaveLength(0));
+            expect(optionByName(harness, 'Berlin')).toHaveAttribute(
+                'data-is-active',
+                'true',
+            );
+        });
+    });
+
     test('after selecting an option the menu stays open and the input is cleared', async () => {
         const user = userEvent.setup();
         const {getInput, getListbox, getOptions} = renderMultiCombobox();
