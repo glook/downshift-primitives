@@ -104,8 +104,14 @@ const DownshiftMultiComboboxInput = React.forwardRef<
     const {isDisabled} = useBaseDownshiftContext('DownshiftInput');
     const {isFocused, downshiftProps, setIsFocused} =
         useDownshiftComboboxContext('DownshiftInput');
-    const {selectedItems, getDropdownProps} =
-        useDownshiftMultiComboboxContext('DownshiftInput');
+    const {
+        selectedItems,
+        getDropdownProps,
+        actionRef,
+        isActionFocused,
+        onInputKeyDownCapture,
+        onInputBlurCapture,
+    } = useDownshiftMultiComboboxContext('DownshiftInput');
     const {getInputProps, openMenu, highlightedIndex, isOpen} = downshiftProps;
 
     // getDropdownProps wires up keyboard navigation over the chips (arrows, Backspace)
@@ -128,7 +134,17 @@ const DownshiftMultiComboboxInput = React.forwardRef<
 
     return (
         <Component
-            {...mergeProps(inputProps, rest)}
+            {...mergeProps(
+                inputProps,
+                {
+                    onKeyDownCapture: onInputKeyDownCapture,
+                    onBlur: onInputBlurCapture,
+                },
+                rest,
+            )}
+            {...(isActionFocused && {
+                'aria-activedescendant': actionRef.current?.id,
+            })}
             data-disabled={isDisabled}
             data-is-focused={isFocused}
             data-has-selected-item={selectedItems.length > 0}

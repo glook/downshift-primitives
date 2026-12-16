@@ -19,6 +19,7 @@ import {
     useComboboxStateReducer,
     useDownshiftComboboxCore,
 } from './hooks/useDownshiftComboboxCore';
+import {useListboxAction} from './hooks/useListboxAction';
 import {DownshiftProps} from './interface';
 import {objectFilterUndefinedValues} from './utils';
 
@@ -212,6 +213,10 @@ export const DownshiftMultiCombobox = <T, C>(
         dropdownMenuFloatingOptions,
     });
 
+    const listboxAction = useListboxAction(comboboxMethods.isOpen);
+    // no useId on React 16: the label id is unique per instance and side-effect free
+    const actionId = `${comboboxMethods.getLabelProps().id}-action`;
+
     return (
         <BaseDownshiftContextProvider
             downshiftProps={comboboxMethods}
@@ -230,6 +235,8 @@ export const DownshiftMultiCombobox = <T, C>(
             hasSelectedItem={selectedItems.length > 0}
             isBelowMinLength={isBelowMinLength}
             selectedItems={selectedItems}
+            isActionFocused={listboxAction.isActionFocused}
+            blurAction={listboxAction.blurAction}
         >
             <DownshiftComboboxProvider
                 downshiftProps={comboboxMethods}
@@ -243,6 +250,8 @@ export const DownshiftMultiCombobox = <T, C>(
                     getDropdownProps={getDropdownProps}
                     removeSelectedItem={removeSelectedItem}
                     onChange={onChange}
+                    actionId={actionId}
+                    {...listboxAction}
                 >
                     {children}
                 </DownshiftMultiComboboxProvider>

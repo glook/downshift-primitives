@@ -103,7 +103,7 @@ Anything else from downshift's `useCombobox` / `useSelect` (`onSelectedItemChang
 
 ## Parts
 
-`Trigger`, `Input`, `Label`, `Listbox`, `ListBoxItems`, `Option`, `OptionState`, `SelectedItem`, `SelectedItems`, `Chip`, `ChipRemove`, `Clear`, `Arrow`, `LoadingIndicator`.
+`Trigger`, `Input`, `Label`, `Popup`, `ListboxAction`, `Listbox`, `ListBoxItems`, `Option`, `OptionState`, `SelectedItem`, `SelectedItems`, `Chip`, `ChipRemove`, `Clear`, `Arrow`, `LoadingIndicator`.
 
 Parts that read the root: `Trigger`, `Clear` and `SelectedItem` render the right variant automatically. Parts that do not apply render nothing — `Input` inside a `Select`, `Placeholder` inside a `Combobox`.
 
@@ -123,6 +123,21 @@ Most parts accept `asChild` and merge their props into your element, so you keep
 ```
 
 The decision is made on the first render and the container must already exist: pass an element, not `null`, and let whoever owns the container (a modal wrapper, for example) render the combobox only once the node is available. Positioning keeps working through `useDropdownMenuFloating`; `z-index` and the rest of the styling stay yours. The portal is client-only - during server rendering a portaled `Listbox` renders nothing, and SSR is not otherwise tested.
+
+### Popup and ListboxAction
+
+Wrap `Listbox` in `Popup` when the dropdown holds something that is not an option - a header, a footer, a button. The `Popup` becomes the menu: it is positioned and portaled (set `portal` there), carries the `data-*` state attributes, and clicks inside it keep the menu open. The `Listbox` keeps `role="listbox"` and stays the scroll container, so let it scroll rather than the `Popup`.
+
+```tsx
+<Popup portal={true}>
+    <ListboxAction asChild={true}>
+        <input type="checkbox" aria-label="Select all" />
+    </ListboxAction>
+    <Listbox>…</Listbox>
+</Popup>
+```
+
+`ListboxAction` (`MultiCombobox` only) is a control the keyboard reaches from the input: <kbd>Tab</kbd> moves to it, <kbd>Space</kbd> / <kbd>Enter</kbd> click it, typing or arrows go back to the list, <kbd>Shift</kbd>+<kbd>Tab</kbd> returns to the input. Focus is virtual: DOM focus stays in the input, `aria-activedescendant` points at the action and it gets `data-is-focused`. With `asChild` pass the control itself, not a wrapper around it. Without a `ListboxAction` the keyboard behaves as before.
 
 ## Styling
 

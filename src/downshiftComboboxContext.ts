@@ -35,6 +35,9 @@ interface DownshiftContext {
     isBelowMinLength?: boolean;
     // multi-combobox only: lets ListBoxItems mark every selected item in the list
     selectedItems?: unknown[];
+    // while the ListboxAction has virtual focus no option is highlighted
+    isActionFocused?: boolean;
+    blurAction?: () => void;
 }
 
 interface DownshiftComboboxContext {
@@ -52,6 +55,11 @@ interface DownshiftMultiComboboxContext {
     // removeSelectedItem drops one item at a time; Clear needs to replace the
     // whole list at once, which only the consumer's onChange can do
     onChange: (items: any[]) => void;
+    actionRef: React.MutableRefObject<HTMLElement | null>;
+    actionId: string;
+    isActionFocused: boolean;
+    onInputKeyDownCapture: (event: React.KeyboardEvent) => void;
+    onInputBlurCapture: () => void;
 }
 
 interface DownshiftChipContext {

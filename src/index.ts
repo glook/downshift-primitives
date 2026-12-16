@@ -21,6 +21,11 @@ export {DownshiftLabel, Label} from './downshift-label';
 export {DownshiftListbox, Listbox} from './downshift-listbox';
 export {DownshiftListBoxItems, ListBoxItems} from './downshift-listbox-items';
 export {
+    DownshiftListboxAction,
+    ListboxAction,
+} from './downshift-listbox-action';
+export {DownshiftPopup, Popup} from './downshift-popup';
+export {
     DownshiftLoadingIndicator,
     LoadingIndicator,
 } from './downshift-loading-indicator';
@@ -89,3 +94,11 @@ export type {
     SelectedItemProps,
 } from './downshift-selected-item';
 export type {DownshiftTriggerProps} from './downshift-trigger';
+export type {
+    DownshiftListboxActionElement,
+    DownshiftListboxActionProps,
+} from './downshift-listbox-action';
+export type {
+    DownshiftPopupElement,
+    DownshiftPopupProps,
+} from './downshift-popup';

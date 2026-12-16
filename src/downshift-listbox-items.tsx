@@ -36,6 +36,7 @@ export const DownshiftListBoxItems = <T,>(
         isItemDisabled,
         getOptionValue: rootGetOptionValue,
         selectedItems,
+        isActionFocused,
     } = useBaseDownshiftContext('DownshiftListBoxItems');
 
     const listboxItems = items as T[];
@@ -65,7 +66,8 @@ export const DownshiftListBoxItems = <T,>(
                     isSelected:
                         selectedItemValue === optionValue ||
                         selectedValues.has(optionValue),
-                    isHighlighted: highlightedIndex === index,
+                    isHighlighted:
+                        !isActionFocused && highlightedIndex === index,
                 };
             }),
         [
@@ -75,6 +77,7 @@ export const DownshiftListBoxItems = <T,>(
             selectedItemValue,
             selectedValues,
             highlightedIndex,
+            isActionFocused,
         ],
     );
 
