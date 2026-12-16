@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/glook/downshift-primitives/compare/v0.12.0...v0.13.0) (2026-12-16)
+
+
+### Features
+
+* add popup and listbox action parts for controls above the list ([5034d34](https://github.com/glook/downshift-primitives/commit/5034d34e3eb6bf92dfbed510d0cbe9f76de4ce6c))
+
 ## [0.12.0](https://github.com/glook/downshift-primitives/compare/v0.11.0...v0.12.0) (2026-12-09)
 
 
